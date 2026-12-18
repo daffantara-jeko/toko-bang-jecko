@@ -165,7 +165,7 @@ def brand(subtitle: str, strip: str | None = "Air galon · Air mineral · Gas LP
     from core.laporan import tgl_indo
     if strip:
         st.markdown(f'<div class="topstrip">{esc(strip)}</div>', unsafe_allow_html=True)
-    st.markdown(f'<div class="brand"><b>{esc(s.get("nama_toko") or "Toko Bang Jecko")}</b>'
+    st.markdown(f'<div class="brand"><b>{esc(s.get("nama_toko") or "Toko Mas Jecko")}</b>'
                 f'<span>{esc(subtitle)} · {esc(tgl_indo(data.now().date().isoformat()))}</span></div>',
                 unsafe_allow_html=True)
 
@@ -304,7 +304,7 @@ def total_box(label, value):
 # --------------------------------------------------------------------------- nota
 def nota_lines(o: dict) -> list[dict]:
     s = data.pengaturan()
-    L = [dict(c=(s.get("nama_toko") or "Toko Bang Jecko").upper(), b=1, big=1)]
+    L = [dict(c=(s.get("nama_toko") or "Toko Mas Jecko").upper(), b=1, big=1)]
     if s.get("alamat_toko"):
         L.append(dict(c=s["alamat_toko"]))
     if s.get("hp_toko"):

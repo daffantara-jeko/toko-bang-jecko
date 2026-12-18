@@ -299,7 +299,7 @@ def simpan_penjualan(jenis, cust, items, bayar, diterima, kasir) -> dict:
     diterima = diterima or total
     pid = new_id()
     nota = dict(
-        id=pid, no_nota="BJ-" + t.strftime("%d%m%y-%H%M%S"), waktu=t.isoformat(),
+        id=pid, no_nota="MJ-" + t.strftime("%d%m%y-%H%M%S"), waktu=t.isoformat(),
         tanggal=t.date().isoformat(), jam=t.strftime("%H:%M"), jenis=jenis,
         pelanggan_id=(cust or {}).get("id", ""), pelanggan_nama=(cust or {}).get("nama", ""),
         pelanggan_hp=(cust or {}).get("hp", ""), pelanggan_alamat=(cust or {}).get("alamat", ""),
