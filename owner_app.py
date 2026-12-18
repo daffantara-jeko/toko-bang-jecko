@@ -19,7 +19,7 @@ ss.setdefault("owner", False)
 ss.setdefault("keranjang", [])
 ss.setdefault("kdlg", 0)
 
-BIRU, ORANYE, HIJAU, MERAH, ABU = "#0057b8", "#e07b00", "#13843a", "#c8102e", "#8a99ab"
+BIRU, ORANYE, HIJAU, MERAH, ABU = "#1A1A1A", "#BDBDBD", "#166B3F", "#B42318", "#8A8A8A"
 KAT_BIAYA = ["Listrik", "Bensin / transport", "Gaji karyawan", "Sewa tempat", "Air / PDAM", "Perawatan & perbaikan",
              "Pulsa / internet", "Lainnya"]
 
@@ -45,15 +45,15 @@ def csv_bytes(df: pd.DataFrame) -> bytes:
 
 def gaya_plot(fig, h=360):
     fig.update_layout(height=h, margin=dict(l=10, r=10, t=30, b=10), legend=dict(orientation="h", y=1.12),
-                      plot_bgcolor="white", font=dict(size=14), hovermode="x unified",
-                      yaxis=dict(gridcolor="#e6ebf1", tickformat=",.0f"), separators=",.")
+                      plot_bgcolor="white", paper_bgcolor="white", font=dict(size=15, family="Plus Jakarta Sans, Inter, sans-serif", color="#1A1A1A"), hovermode="x unified",
+                      yaxis=dict(gridcolor="#EEEEEE", tickformat=",.0f"), separators=",.")
     return fig
 
 
 # =========================================================================== LOGIN
 def login():
     ui.brand("Owner")
-    st.subheader("Masuk owner")
+    st.markdown("### Masuk owner")
     with st.form("login"):
         pw = st.text_input("Password owner", type="password")
         if st.form_submit_button("Masuk", type="primary", width="stretch"):
@@ -80,8 +80,18 @@ def hal_ringkasan():
         v = R[k] - P[k]
         return ("-" if v < 0 else "+") + rp(abs(v))
 
+    tanpa = [p["nama"] for p in data.produk() if p["aktif"] and not p["harga_modal"]]
+    if tanpa:
+        st.warning(f"{len(tanpa)} barang belum punya harga modal, jadi laba bisa terlihat terlalu besar: "
+                   + ", ".join(tanpa[:6]) + ("…" if len(tanpa) > 6 else "")
+                   + ". Isi lewat menu Kulakan.")
+    stk = L.stok()
+    tipis = stk[(stk["Sisa stok"] <= 5) & (stk["Masuk (kulakan)"] + stk["Stok awal"] > 0)] if len(stk) else stk
+    if len(tipis):
+        st.error("Stok menipis: " + ", ".join(f"{r['Barang']} (sisa {r['Sisa stok']})" for _, r in tipis.head(6).iterrows()))
+
     st.markdown(f"### {L.nama_bulan(y, m)}")
-    st.caption("Angka kecil berwarna = selisih dibanding bulan sebelumnya.")
+    st.caption("Angka kecil di bawah = selisih dibanding bulan sebelumnya.")
     c = st.columns(4)
     c[0].metric("Pemasukan", rp(R["pemasukan"]), dl("pemasukan"), border=True)
     c[1].metric("Laba kotor", rp(R["laba_kotor"]), dl("laba_kotor"), border=True,
@@ -90,22 +100,6 @@ def hal_ringkasan():
                 help="Laba kotor dikurangi biaya operasional (listrik, bensin, gaji, dll).")
     c[3].metric("Pengeluaran", rp(R["pengeluaran"]), dl("pengeluaran"), delta_color="inverse", border=True,
                 help="Belanja kulakan + biaya operasional.")
-    c = st.columns(4)
-    c[0].metric("HPP (modal terjual)", rp(R["hpp"]), border=True, help="Harga modal dari semua barang yang terjual.")
-    c[1].metric("Belanja kulakan", rp(R["kulakan"]), border=True)
-    c[2].metric("Biaya operasional", rp(R["biaya"]), border=True)
-    c[3].metric("Arus kas", rp(R["arus_kas"]), border=True, help="Uang masuk dikurangi semua uang keluar (kulakan + biaya).")
-    c = st.columns(4)
-    c[0].metric("Jumlah nota", R["nota"], border=True)
-    c[1].metric("Rata-rata per nota", rp(R["pemasukan"] / R["nota"]) if R["nota"] else "Rp 0", border=True)
-    c[2].metric("Margin laba kotor", f"{R['margin']:.1f}%", border=True)
-    c[3].metric("Antar / ambil", f"{R['antar']} / {R['ambil']}", border=True)
-
-    tanpa = [p["nama"] for p in data.produk() if p["aktif"] and not p["harga_modal"]]
-    if tanpa:
-        st.warning(f"{len(tanpa)} barang belum punya harga modal, jadi laba bisa terlihat terlalu besar: "
-                   + ", ".join(tanpa[:8]) + ("…" if len(tanpa) > 8 else "")
-                   + ". Isi lewat menu Kulakan atau Produk & Harga.")
 
     H = L.harian(D, d1, min(d2, L.hari_ini()) if d1 <= L.hari_ini() else d2)
     st.markdown("#### Penjualan dan laba per hari")
@@ -116,6 +110,18 @@ def hal_ringkasan():
     fig.add_scatter(x=x, y=H["Laba kotor"], name="Laba kotor", mode="lines+markers", line=dict(color=HIJAU, width=3))
     fig.update_xaxes(title="Tanggal", dtick=1 if len(x) <= 16 else 2)
     st.plotly_chart(gaya_plot(fig), width="stretch")
+
+    st.markdown("#### Rincian keuangan bulan ini")
+    c = st.columns(4)
+    c[0].metric("HPP (modal terjual)", rp(R["hpp"]), border=True, help="Harga modal dari semua barang yang terjual.")
+    c[1].metric("Belanja kulakan", rp(R["kulakan"]), border=True)
+    c[2].metric("Biaya operasional", rp(R["biaya"]), border=True)
+    c[3].metric("Arus kas", rp(R["arus_kas"]), border=True, help="Uang masuk dikurangi semua uang keluar (kulakan + biaya).")
+    c = st.columns(4)
+    c[0].metric("Jumlah nota", R["nota"], border=True)
+    c[1].metric("Rata-rata per nota", rp(R["pemasukan"] / R["nota"]) if R["nota"] else "Rp 0", border=True)
+    c[2].metric("Margin laba kotor", f"{R['margin']:.1f}%", border=True)
+    c[3].metric("Antar / ambil", f"{R['antar']} / {R['ambil']}", border=True)
 
     st.markdown("#### Perkembangan 12 bulan terakhir")
     B = L.per_bulan(12)
@@ -136,7 +142,7 @@ def hal_ringkasan():
             fig.add_bar(y=PP["Barang"], x=PP["Laba kotor"], name="Laba kotor", orientation="h", marker_color=HIJAU)
             fig.update_yaxes(autorange="reversed")
             g = gaya_plot(fig, 60 + 34 * len(PP))
-            g.update_layout(hovermode="y unified", xaxis=dict(tickformat=",.0f", gridcolor="#e6ebf1"))
+            g.update_layout(hovermode="y unified", xaxis=dict(tickformat=",.0f", gridcolor="#EEEEEE"))
             st.plotly_chart(g, width="stretch")
         else:
             st.info("Belum ada penjualan bulan ini.")
@@ -144,10 +150,10 @@ def hal_ringkasan():
         st.markdown("#### Cara bayar")
         if R["nota"]:
             fig = go.Figure(go.Pie(labels=["Cash", "QRIS"], values=[R["cash"], R["qris"]], hole=.55,
-                                   marker_colors=[HIJAU, MERAH], textinfo="label+percent"))
+                                   marker_colors=["#1A1A1A", "#BDBDBD"], textinfo="label+percent"))
             st.plotly_chart(gaya_plot(fig, 260), width="stretch")
             fig = go.Figure(go.Pie(labels=["Diantar", "Ambil sendiri"], values=[R["antar"], R["ambil"]], hole=.55,
-                                   marker_colors=[ORANYE, BIRU], textinfo="label+percent"))
+                                   marker_colors=["#1A1A1A", "#BDBDBD"], textinfo="label+percent"))
             st.markdown("#### Jenis pesanan")
             st.plotly_chart(gaya_plot(fig, 260), width="stretch")
         else:
@@ -670,20 +676,18 @@ if not ss.owner:
     login()
     st.stop()
 
-with st.sidebar:
-    if st.button("🔄 Muat ulang data", width="stretch"):
-        data.refresh()
-        st.rerun()
-
-pg = st.navigation({
-    "Laporan": [st.Page(hal_ringkasan, title="Ringkasan & grafik", icon="📊", default=True, url_path="ringkasan"),
-                st.Page(hal_harian, title="Pembukuan harian", icon="📒", url_path="harian"),
-                st.Page(hal_unduh, title="Unduh CSV / Excel", icon="⬇️", url_path="unduh")],
-    "Catat": [st.Page(hal_kulakan, title="Kulakan (belanja stok)", icon="🛒", url_path="kulakan"),
-              st.Page(hal_biaya, title="Biaya operasional", icon="💸", url_path="biaya")],
-    "Data": [st.Page(hal_stok, title="Stok barang", icon="📦", url_path="stok"),
-             st.Page(hal_produk, title="Produk & harga", icon="🏷️", url_path="produk"),
-             st.Page(hal_pelanggan, title="Pelanggan", icon="👥", url_path="pelanggan"),
-             st.Page(hal_pengaturan, title="Pengaturan", icon="⚙️", url_path="pengaturan")],
-})
+pg = st.navigation(position="top", pages=[
+    st.Page(hal_ringkasan, title="Ringkasan", icon="📊", default=True, url_path="ringkasan"),
+    st.Page(hal_harian, title="Harian", icon="📒", url_path="harian"),
+    st.Page(hal_kulakan, title="Kulakan", icon="🛒", url_path="kulakan"),
+    st.Page(hal_biaya, title="Biaya", icon="💸", url_path="biaya"),
+    st.Page(hal_stok, title="Stok", icon="📦", url_path="stok"),
+    st.Page(hal_produk, title="Produk & harga", icon="🏷️", url_path="produk"),
+    st.Page(hal_pelanggan, title="Pelanggan", icon="👥", url_path="pelanggan"),
+    st.Page(hal_unduh, title="Unduh", icon="⬇️", url_path="unduh"),
+    st.Page(hal_pengaturan, title="Pengaturan", icon="⚙️", url_path="pengaturan"),
+])
 pg.run()
+if st.button("🔄 Muat ulang data terbaru", key="reload"):
+    data.refresh()
+    st.rerun()

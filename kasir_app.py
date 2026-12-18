@@ -38,7 +38,8 @@ def key_press(k):
 
 def login():
     ui.brand("Kasir")
-    st.subheader("Masuk kasir")
+    st.markdown("### Masuk kasir")
+    st.caption("Tulis nama Anda, lalu ketuk PIN toko.")
     st.text_input("Nama kasir", key="kname", value=ss.get("kasir", ""), placeholder="contoh: Budi")
     n = max(4, len(ss.pinbuf))
     st.markdown("<div style='text-align:center;font-size:2.2rem;letter-spacing:.5rem'>"
@@ -107,25 +108,27 @@ def dlg_pick(pid, idx=None):
 
 # --------------------------------------------------------------------------- LANGKAH-LANGKAH
 def step_mode():
-    st.subheader("Pesanan baru")
-    st.write("Pelanggan mau **ambil sendiri** atau **diantar**?")
+    st.markdown("### Pesanan baru")
+    st.caption("Pelanggan mau ambil sendiri atau diantar?")
     with st.container(key="bigbtn"):
         c1, c2 = st.columns(2)
-        if c1.button("🏪 AMBIL SENDIRI (pick up di toko)", width="stretch", type="primary"):
+        if c1.button("🏪  Ambil sendiri", width="stretch", type="primary"):
             ss.mode, ss.cust = "pickup", None
             go("items")
             st.rerun()
-        if c2.button("🚚 DIANTAR (delivery ke rumah)", width="stretch", type="primary"):
+        c1.caption("Pembeli datang dan bawa barang sendiri")
+        if c2.button("🛵  Diantar", width="stretch", type="secondary"):
             ss.mode = "delivery"
             go("cust")
             st.rerun()
+        c2.caption("Barang dikirim ke rumah pelanggan")
 
 
 def step_cust():
     if st.button("← Kembali"):
         go("mode")
         st.rerun()
-    st.subheader("Pilih pelanggan")
+    st.markdown("### Pilih pelanggan")
     q = st.text_input("Cari pelanggan lama (nama / no HP / alamat)", key="cari",
                       placeholder="ketik lalu tekan Enter")
     semua = data.pelanggan()
@@ -165,8 +168,10 @@ def step_cust():
 def cart_bar(pos):
     n = sum(l["qty"] for l in ss.cart)
     c1, c2 = st.columns([3, 2], vertical_alignment="center")
-    c1.markdown(f"### 🛒 {n} barang · {ui.rp(total())}")
-    if c2.button("Lanjut cek pesanan →", type="primary", width="stretch", disabled=not ss.cart, key="lanjut_" + pos):
+    c1.markdown(f"<div style='color:#555;font-size:16px;font-weight:600'>{n} barang dipilih</div>"
+                f"<div style='font-size:30px;font-weight:800;letter-spacing:-.02em'>{ui.rp(total())}</div>",
+                unsafe_allow_html=True)
+    if c2.button("Lanjut →", type="primary", width="stretch", disabled=not ss.cart, key="lanjut_" + pos):
         go("confirm")
         st.rerun()
 
@@ -178,10 +183,8 @@ def step_items():
         st.rerun()
     c2.markdown("Diantar ke **" + ui.esc((ss.cust or {}).get("nama")) + "**" if ss.mode == "delivery"
                 else "**Ambil sendiri** di toko")
-    st.subheader("Pilih barang")
-    if ss.cart:
-        cart_bar("atas")
-    st.caption("Ketuk nama barang, lalu pilih harganya.")
+    st.markdown("### Pilih barang")
+    st.caption("Ketuk “+ Tambah” pada barang, lalu pilih harganya.")
     prods = data.produk(only_active=True)
     if not prods:
         st.info("Belum ada barang. Owner bisa menambahkannya di Web 2.")
@@ -190,8 +193,8 @@ def step_items():
     for l in ss.cart:
         qty[l["produk_id"]] = qty.get(l["produk_id"], 0) + l["qty"]
     pid = ui.grid_produk(prods, "p", qty)
-    st.divider()
-    cart_bar("bawah")
+    with st.container(key="cartbar"):
+        cart_bar("bawah")
     if pid:
         dlg_pick(pid)
 
@@ -200,24 +203,26 @@ def step_confirm():
     if st.button("← Tambah / ganti barang"):
         go("items")
         st.rerun()
-    st.subheader("Cek pesanan")
+    st.markdown("### Cek pesanan")
     if ss.mode == "delivery":
         c = ss.cust or {}
-        st.info(f"**Diantar ke: {c.get('nama')}**  \n{c.get('hp') or ''}  \n{c.get('alamat') or ''}")
+        st.markdown(f"<div class='whobox'><b>Diantar ke: {ui.esc(c.get('nama'))}</b><br>{ui.esc(c.get('hp') or '')}"
+                    f"<br><span style='color:#555'>{ui.esc(c.get('alamat') or '')}</span></div>", unsafe_allow_html=True)
         if st.button("Ganti pelanggan"):
             go("cust")
             st.rerun()
     else:
-        st.info("**Ambil sendiri** di toko")
+        st.markdown("<div class='whobox'><b>Ambil sendiri</b> di toko</div>", unsafe_allow_html=True)
     prods = {p["id"]: p for p in data.produk()}
     for i, l in enumerate(ss.cart):
         with st.container(border=True):
             a, b = st.columns([1, 4], vertical_alignment="center")
             p = prods.get(l["produk_id"])
             if p:
-                a.markdown(f"<div class='pimg' style='height:70px'><img style='max-height:70px' src='{ui.gambar_src(p)}'></div>", unsafe_allow_html=True)
+                a.markdown(f"<div class='pimg mini'><img src='{ui.gambar_src(p)}'></div>", unsafe_allow_html=True)
             b.markdown(f"**{ui.esc(l['nama'])}**  \n{l['qty']} × {ui.rp(l['harga'])} = **{ui.rp(l['qty'] * l['harga'])}**")
-            x, y = st.columns(2)
+            with st.container(key=f"duo_{i}"):
+                x, y = st.columns(2)
             if x.button("Ubah", key=f"u{i}", width="stretch"):
                 dlg_pick(l["produk_id"], i)
             if y.button("Hapus", key=f"d{i}", width="stretch"):
@@ -236,27 +241,27 @@ def step_pay():
     if st.button("← Kembali ke cek pesanan"):
         go("confirm")
         st.rerun()
-    st.subheader("Bayar pakai apa?")
+    st.markdown("### Bayar pakai apa?")
     t = total()
     ui.total_box("Total bayar", t)
     with st.container(key="bigbtn"):
         c1, c2 = st.columns(2)
-        if c1.button("💵 CASH (uang tunai)", width="stretch", type="primary" if ss.pay == "cash" else "secondary"):
+        if c1.button("💵  Cash", width="stretch", type="primary" if ss.pay == "cash" else "secondary"):
             ss.pay = "cash"
             st.rerun()
-        if c2.button("📱 QRIS (scan QRIS toko)", width="stretch", type="primary" if ss.pay == "qris" else "secondary"):
+        if c2.button("📱  QRIS", width="stretch", type="primary" if ss.pay == "qris" else "secondary"):
             ss.pay = "qris"
             st.rerun()
     diterima = 0
     if ss.pay == "cash":
         st.markdown("**Uang yang diterima** (kosongkan kalau uang pas)")
-        qs = [v for v in (50000, 100000, 200000) if v >= t]
-        cols = st.columns(len(qs) + 1)
-        if cols[0].button("Uang pas", width="stretch"):
-            ss.cashin = t
-        for c, v in zip(cols[1:], qs):
-            if c.button(ui.rp(v), width="stretch"):
-                ss.cashin = v
+        qs = [(t, "Uang pas")] + [(v, ui.rp(v)) for v in (50000, 100000, 200000) if v > t]
+        with st.container(key="duo"):
+            for i in range(0, len(qs), 2):
+                cols = st.columns(2)
+                for c, (v, lbl) in zip(cols, qs[i:i + 2]):
+                    if c.button(lbl, width="stretch", key=f"cq{v}"):
+                        ss.cashin = v
         diterima = st.number_input("Uang diterima (Rp)", min_value=0, step=1000, key="cashin")
         if diterima and diterima < t:
             st.error(f"Uang kurang {ui.rp(t - diterima)}")
@@ -277,7 +282,8 @@ def step_pay():
 
 
 def step_nota():
-    st.success("Transaksi tersimpan dan sudah masuk ke pembukuan owner.")
+    st.markdown("<div class='okbox'>✓ Transaksi tersimpan<div style='font-size:17px;font-weight:600;margin-top:4px'>"
+                "Sudah masuk ke pembukuan owner. Berikan nota ke pelanggan.</div></div>", unsafe_allow_html=True)
     ui.tampil_nota(ss.last)
     st.divider()
     if st.button("➕ TRANSAKSI BARU", type="primary", width="stretch"):
@@ -290,10 +296,8 @@ if not ss.auth:
     login()
     st.stop()
 
-top1, top2 = st.columns([4, 1], vertical_alignment="center")
-with top1:
-    ui.brand(f"Kasir: {ss.get('kasir', '')}")
-if top2.button("Keluar"):
+ui.brand(f"Kasir: {ss.get('kasir', '')}")
+if st.button("Keluar", key="keluar"):
     ss.auth = False
     reset()
     st.rerun()
