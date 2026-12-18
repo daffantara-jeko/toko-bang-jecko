@@ -1,4 +1,4 @@
-"""WEB 1 — KASIR Toko Bang Jecko.
+"""WEB 1 — KASIR Toko Mas Jecko.
 
 Alur: Ambil sendiri / Diantar → (pelanggan) → pilih barang & harga → cek → bayar → nota.
 Semua transaksi tersimpan ke database yang sama dengan Web 2 (Owner).
@@ -7,7 +7,7 @@ import streamlit as st
 
 from core import data, ui
 
-ui.setup("Kasir · Toko Bang Jecko", "🛒")
+ui.setup("Kasir · Toko Mas Jecko", "🛒")
 ss = st.session_state
 for k, v in dict(auth=False, step="mode", mode=None, cust=None, cart=[], pay=None, last=None,
                  pinbuf="", dlg=0, cari="", baru=False).items():

@@ -1,4 +1,4 @@
-"""WEB 2 — OWNER Toko Bang Jecko.
+"""WEB 2 — OWNER Toko Mas Jecko.
 
 Hanya untuk pemilik: dashboard grafik bulanan, pembukuan harian, kulakan (belanja stok),
 biaya operasional, stok, produk & harga, data pelanggan, unduh CSV/Excel, pengaturan.
@@ -13,7 +13,7 @@ import streamlit as st
 
 from core import data, laporan as L, ui
 
-ui.setup("Owner · Toko Bang Jecko", "📊", layout="wide")
+ui.setup("Owner · Toko Mas Jecko", "📊", layout="wide")
 ss = st.session_state
 ss.setdefault("owner", False)
 ss.setdefault("keranjang", [])
@@ -630,7 +630,7 @@ def hal_pengaturan():
     with st.form("toko"):
         st.markdown("#### Data toko (tampil di nota)")
         a, b = st.columns(2)
-        nama = a.text_input("Nama toko", s.get("nama_toko") or "Toko Bang Jecko")
+        nama = a.text_input("Nama toko", s.get("nama_toko") or "Toko Mas Jecko")
         hp = b.text_input("No HP / WA toko", s.get("hp_toko") or "")
         alamat = st.text_input("Alamat toko", s.get("alamat_toko") or "")
         cat = st.text_input("Tulisan di bawah nota", s.get("catatan_nota") or "Terima kasih sudah berbelanja!")

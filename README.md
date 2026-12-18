@@ -1,4 +1,4 @@
-# Toko Bang Jecko — Kasir & Pembukuan
+# Toko Mas Jecko — Kasir & Pembukuan
 
 Dua aplikasi web (Streamlit) yang memakai **satu database yang sama** (Supabase):
 
