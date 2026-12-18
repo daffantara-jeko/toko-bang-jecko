@@ -32,31 +32,122 @@ def esc(s) -> str:
 
 
 # --------------------------------------------------------------------------- gaya
+# Design system: kanvas putih ala Zalora, kartu ala Kick Avenue, tenang ala Senikersku,
+# dengan ukuran yang diperbesar untuk pengguna 40–60 tahun.
+T = dict(bg="#FFFFFF", surface="#F5F5F5", border="#E0E0E0", ink="#1A1A1A", text2="#555555",
+         text3="#666666", success="#166B3F", success_bg="#E6F4EC", danger="#B42318",
+         danger_bg="#FDECEC", warning="#8A5A00", warning_bg="#FFF4E0")
+
 CSS = """
 <style>
-html, body, [class*="st-"] { font-size: 18px; }
-h1 { font-size: 2rem !important; } h2 { font-size: 1.6rem !important; } h3 { font-size: 1.3rem !important; }
-.stButton button, .stDownloadButton button, .stFormSubmitButton button {
-  min-height: 3.2rem; font-size: 1.1rem !important; font-weight: 700; border-radius: 12px; }
-.stButton button p, .stDownloadButton button p { font-size: 1.1rem !important; font-weight: 700; }
-.st-key-bigbtn button { min-height: 8rem; }
-.st-key-bigbtn button p { font-size: 1.6rem !important; line-height: 1.3; white-space: normal !important; }
-.st-key-bigbtn [data-testid="stColumn"]:nth-child(2) button[kind="primary"] { background:#e07b00; border-color:#e07b00; }
-.st-key-keypad button { min-height: 4.2rem; }
-.st-key-keypad button p { font-size: 1.8rem !important; }
-input, textarea { font-size: 1.15rem !important; }
-.pimg { display:flex; justify-content:center; align-items:center; height:110px; }
-.pimg img { max-height:110px; max-width:100%; border-radius:10px; }
-.pprice { text-align:center; color:#56667a; font-size:.9rem; margin:-.3rem 0 .2rem; }
-.pqty { text-align:center; font-weight:700; color:#fff; background:#e07b00; border-radius:99px; padding:0 .6rem; display:inline-block; }
-.total-box { background:#eef4fb; color:#0d1b2a; border-radius:14px; padding:14px 18px; display:flex; justify-content:space-between; align-items:baseline; font-size:1.3rem; margin:.6rem 0; }
-.total-box b { font-size:2rem; }
-.step { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:.6rem; }
-.step span { padding:3px 12px; border-radius:99px; background:#eef4fb; color:#56667a; font-size:.9rem; }
-.step span.on { background:#e07b00; color:#fff; font-weight:700; }
-.brand { background:#0057b8; color:#fff; border-radius:16px; padding:14px 20px; margin-bottom:1rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; align-items:center; }
-.brand b { font-size:1.6rem; }
-@media (max-width: 640px) { .block-container { padding: 1rem .6rem 4rem !important; } }
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+:root { --ink:#1A1A1A; --surface:#F5F5F5; --line:#E0E0E0; --t2:#555555; }
+html, body, .stApp, .stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea, .stApp button,
+.stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp td, .stApp th, .stApp div[data-testid="stMarkdownContainer"],
+.stApp [data-testid="stMetricValue"], .stApp [data-testid="stMetricLabel"] {
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif !important; }
+.stApp { background:#FFFFFF; color:#1A1A1A; }
+.stApp p, .stApp li, .stApp label, .stApp input, .stApp textarea { font-size: 18px; }
+.stApp h1 { font-size: 28px !important; font-weight: 700 !important; }
+.stApp h2 { font-size: 26px !important; font-weight: 700 !important; }
+.stApp h3 { font-size: 24px !important; font-weight: 700 !important; letter-spacing:-.01em; }
+.stApp h4 { font-size: 20px !important; font-weight: 700 !important; }
+[data-testid="stCaptionContainer"], .stApp small { color:#555555 !important; font-size:16px !important; }
+.block-container { max-width: 1240px; padding-top: 1.2rem !important; }
+header[data-testid="stHeader"] { background: transparent; }
+
+/* tombol */
+.stButton button, .stDownloadButton button, .stFormSubmitButton button, .stLinkButton a {
+  min-height: 52px; border-radius: 12px !important; font-weight: 600; box-shadow:none !important; }
+.stButton button p, .stDownloadButton button p, .stFormSubmitButton button p { font-size: 18px !important; font-weight: 600; }
+button[kind="primary"], button[kind="primaryFormSubmit"] { background:#1A1A1A !important; border:1px solid #1A1A1A !important; color:#fff !important; }
+button[kind="primary"]:hover, button[kind="primaryFormSubmit"]:hover { background:#333 !important; border-color:#333 !important; }
+button[kind="secondary"], button[kind="secondaryFormSubmit"] { background:#fff !important; border:1px solid #E0E0E0 !important; color:#1A1A1A !important; }
+button[kind="secondary"]:hover { border-color:#1A1A1A !important; }
+button:disabled { opacity:.35 !important; }
+.st-key-bigbtn button { min-height: 132px; border-radius: 16px !important; }
+.st-key-bigbtn button p { font-size: 26px !important; font-weight: 700; line-height: 1.3; white-space: normal !important; }
+.st-key-keypad button { min-height: 68px; }
+.st-key-keypad button p { font-size: 28px !important; font-weight: 700; }
+
+/* kolom isian */
+.stApp input, .stApp textarea, [data-baseweb="select"] > div { border-radius: 10px !important; }
+[data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div { background:#F5F5F5 !important; border-color:#F5F5F5 !important; }
+[data-baseweb="input"]:focus-within { border-color:#1A1A1A !important; }
+[class*="st-key-pcari"] [data-baseweb="input"], .st-key-cari [data-baseweb="input"] { border-radius: 999px !important; padding-left:8px; }
+
+/* chip kategori (pills) */
+[data-testid="stButtonGroup"] button { min-height: 46px; border-radius: 10px !important; padding: 0 16px !important; }
+[data-testid="stButtonGroup"] button p { font-size: 17px !important; font-weight: 600; }
+button[kind="pills"], button[kind="segmented_control"] { background:#fff !important; border:1px solid #E0E0E0 !important; color:#1A1A1A !important; }
+button[kind="pillsActive"], button[kind="segmented_controlActive"] { background:#1A1A1A !important; border:1px solid #1A1A1A !important; color:#fff !important; }
+button[kind="pillsActive"] p, button[kind="segmented_controlActive"] p { color:#fff !important; }
+
+/* kartu & panel */
+[data-testid="stVerticalBlockBorderWrapper"], .stApp [data-testid="stContainer"] { border-radius: 12px !important; }
+[data-testid="stMetric"] { border-radius: 12px !important; border-color:#E0E0E0 !important; padding: 16px 18px !important; }
+[data-testid="stMetricLabel"] p { font-size: 16px !important; color:#555555 !important; font-weight:600; }
+[data-testid="stMetricValue"] { font-size: 26px !important; font-weight: 800 !important; letter-spacing:-.02em; }
+[data-testid="stMetricValue"] div, [data-testid="stMetricDelta"] div { overflow: visible !important; text-overflow: clip !important; white-space: normal !important; }
+[data-testid="stMetricLabel"] div { white-space: normal !important; overflow: visible !important; }
+[data-testid="stMetricDelta"] { font-size: 15px !important; }
+[data-testid="stTopNavLinkContainer"] a, [data-testid="stTopNavLink"] { font-size: 17px !important; }
+[data-testid="stExpander"] details { border-radius: 12px !important; border-color:#E0E0E0 !important; }
+[data-testid="stSidebar"] { background:#FFFFFF; border-right:1px solid #E0E0E0; }
+
+/* header toko */
+.topstrip { background:#1A1A1A; color:#fff; font-size:14px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+  text-align:center; padding:8px 12px; border-radius:10px; margin-bottom:10px; }
+.brand { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 16px;
+  padding: 6px 2px 14px; border-bottom:1px solid #E0E0E0; margin-bottom:18px; }
+.brand b { font-size:26px; font-weight:800; letter-spacing:-.02em; }
+.brand span { color:#555555; font-size:16px; font-weight:600; }
+
+/* kartu produk */
+.pimg { position:relative; display:flex; justify-content:center; align-items:center; aspect-ratio:1/1; width:100%;
+  background:#F5F5F5; border-radius:10px; overflow:hidden; }
+.pimg img { width:78%; height:78%; object-fit:contain; }
+.pimg img.foto { width:100%; height:100%; object-fit:cover; }
+.pqty { position:absolute; top:8px; left:8px; background:#1A1A1A; color:#fff; font-weight:700; font-size:15px;
+  border-radius:999px; padding:2px 10px; }
+.pbrand { color:#555555; font-size:14px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin:10px 0 2px; }
+.pname { color:#1A1A1A; font-size:18px; font-weight:600; line-height:1.3; min-height:2.6em; display:-webkit-box;
+  -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.pprice { color:#1A1A1A; font-size:19px; font-weight:700; margin:4px 0 6px; }
+.secthead { display:flex; justify-content:space-between; align-items:baseline; margin:22px 0 6px; }
+.secthead b { font-size:22px; font-weight:700; }
+.secthead span { color:#555555; font-size:16px; }
+
+/* langkah, total, status */
+.step { display:flex; flex-wrap:wrap; gap:8px; margin: 2px 0 14px; }
+.step span { padding:6px 14px; border-radius:999px; border:1px solid #E0E0E0; color:#555555; font-size:15px; font-weight:600; }
+.step span.done { color:#1A1A1A; border-color:#1A1A1A; }
+.step span.on { background:#1A1A1A; border-color:#1A1A1A; color:#fff; }
+.total-box { background:#F5F5F5; color:#1A1A1A; border-radius:12px; padding:16px 20px; display:flex;
+  justify-content:space-between; align-items:baseline; font-size:20px; font-weight:600; margin:10px 0; }
+.total-box b { font-size:36px; font-weight:800; letter-spacing:-.02em; }
+.okbox { background:#E6F4EC; color:#166B3F; border-radius:12px; padding:18px 20px; font-size:22px; font-weight:700; margin-bottom:12px; }
+.st-key-cartbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: min(1100px, 100%);
+  z-index: 999; background:#fff; border-top:1px solid #E0E0E0; padding: 10px 16px 14px;
+  box-shadow: 0 -8px 20px rgba(0,0,0,.06); }
+.st-key-cartbar [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; }
+.st-key-cartbar [data-testid="stColumn"] { min-width: 0 !important; }
+.st-key-keypad [data-testid="stHorizontalBlock"], [class*="st-key-duo"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap !important; }
+.st-key-keypad [data-testid="stColumn"], [class*="st-key-duo"] [data-testid="stColumn"] { min-width: 0 !important; flex: 1 1 0 !important; width: auto !important; }
+.st-key-bigbtn + div [data-testid="stCaptionContainer"] { text-align:center; }
+.block-container { padding-bottom: 9rem !important; }
+[role="dialog"] p, [role="dialog"] label, [role="dialog"] input { font-size: 18px !important; font-family:'Plus Jakarta Sans', Inter, sans-serif !important; }
+[role="dialog"] h3 { font-size: 22px !important; }
+[role="dialog"] .pimg, .pimg.kecil { width: 120px; margin: 0 auto; }
+.pimg.mini { width: 72px; }
+.whobox { background:#F5F5F5; border-radius:12px; padding:14px 18px; margin: 6px 0 12px; font-size:18px; line-height:1.5; }
+.whobox b { font-size:19px; }
+.st-key-cartbar h3 { margin:0 !important; font-size:22px !important; }
+@media (max-width: 640px) {
+  .block-container { padding: .8rem .8rem 3rem !important; }
+  .brand b { font-size:22px; }
+  .pname { font-size:17px; } .pprice { font-size:18px; }
+}
 </style>
 """
 
@@ -69,10 +160,14 @@ def setup(title: str, icon: str = "💧", layout: str = "centered"):
                    "Isi SUPABASE_URL dan SUPABASE_KEY di Secrets (lihat README).")
 
 
-def brand(subtitle: str):
+def brand(subtitle: str, strip: str | None = "Air galon · Air mineral · Gas LPG"):
     s = data.pengaturan()
+    from core.laporan import tgl_indo
+    if strip:
+        st.markdown(f'<div class="topstrip">{esc(strip)}</div>', unsafe_allow_html=True)
     st.markdown(f'<div class="brand"><b>{esc(s.get("nama_toko") or "Toko Bang Jecko")}</b>'
-                f'<span>{esc(subtitle)}</span></div>', unsafe_allow_html=True)
+                f'<span>{esc(subtitle)} · {esc(tgl_indo(data.now().date().isoformat()))}</span></div>',
+                unsafe_allow_html=True)
 
 
 # --------------------------------------------------------------------------- gambar produk
@@ -144,24 +239,40 @@ def rentang(p) -> str:
     return rp(p["harga_min"]) if p["harga_min"] == p["harga_max"] else f"{rp(p['harga_min'])} – {angka(p['harga_max'])}"
 
 
-def grid_produk(produk: list[dict], key: str, qty: dict | None = None, info=rentang) -> str | None:
-    """Kartu produk: gambar di atas, nama (tombol) di bawah. Mengembalikan id yang diketuk."""
+def grid_produk(produk: list[dict], key: str, qty: dict | None = None, info=rentang,
+                tombol: str = "+ Tambah") -> str | None:
+    """Katalog ala e-commerce: cari + chip kategori, lalu kartu (gambar di atas, nama & harga di bawah).
+    Mengembalikan id barang yang tombolnya diketuk."""
     qty = qty or {}
     clicked = None
-    kats = KATEGORI + sorted({p["kategori"] for p in produk} - set(KATEGORI))
-    for k in kats:
-        ps = [p for p in produk if p["kategori"] == k]
-        if not ps:
-            continue
-        st.markdown(f"#### <span style='color:{WARNA.get(k, '#555')}'>■</span> {esc(k)}", unsafe_allow_html=True)
+    kats = [k for k in KATEGORI if any(p["kategori"] == k for p in produk)]
+    kats += sorted({p["kategori"] for p in produk} - set(KATEGORI))
+    cari = st.text_input("Cari barang", key=f"pcari_{key}", placeholder="🔍  Cari barang, mis. aqua, gas…",
+                         label_visibility="collapsed")
+    pilih = st.pills("Kategori", ["Semua"] + kats, default="Semua", key=f"pkat_{key}",
+                     label_visibility="collapsed") or "Semua"
+    q = cari.strip().lower()
+    tampil = [p for p in produk if (pilih == "Semua" or p["kategori"] == pilih)
+              and (not q or q in (p["nama"] + " " + p["kategori"]).lower())]
+    if not tampil:
+        st.info("Barang tidak ditemukan. Coba kata lain atau pilih kategori “Semua”.")
+        return None
+    for k in [k for k in kats if any(p["kategori"] == k for p in tampil)]:
+        ps = [p for p in tampil if p["kategori"] == k]
+        st.markdown(f"<div class='secthead'><b>{esc(k)}</b><span>{len(ps)} barang</span></div>",
+                    unsafe_allow_html=True)
         with st.container(horizontal=True, wrap=True, gap="small"):
             for p in ps:
-                with st.container(border=True, width=165):
+                with st.container(border=True, width=172):
                     n = qty.get(p["id"])
-                    badge = f"<div style='text-align:center'><span class='pqty'>×{n}</span></div>" if n else "<div style='height:1.4rem'></div>"
-                    st.markdown(f"{badge}<div class='pimg'><img src='{gambar_src(p)}' alt=''></div>"
-                                f"<div class='pprice'>{esc(info(p))}</div>", unsafe_allow_html=True)
-                    if st.button(p["nama"], key=f"{key}_{p['id']}", width="stretch",
+                    badge = f"<span class='pqty'>×{n}</span>" if n else ""
+                    cls = " class='foto'" if p.get("foto") else ""
+                    st.markdown(
+                        f"<div class='pimg'>{badge}<img{cls} src='{gambar_src(p)}' alt=''></div>"
+                        f"<div class='pbrand'>{esc(p['kategori'])}</div>"
+                        f"<div class='pname'>{esc(p['nama'])}</div>"
+                        f"<div class='pprice'>{esc(info(p))}</div>", unsafe_allow_html=True)
+                    if st.button(tombol, key=f"{key}_{p['id']}", width="stretch",
                                  type="primary" if n else "secondary"):
                         clicked = p["id"]
     return clicked
@@ -181,7 +292,8 @@ def pilihan_harga(p) -> list[int]:
 def steps(keys: list[str], cur: str, names: dict):
     i = keys.index(cur) if cur in keys else 0
     st.markdown("<div class='step'>" + "".join(
-        f"<span class='{'on' if j == i else ''}'>{j + 1}. {names[k]}</span>" for j, k in enumerate(keys)) + "</div>",
+        f"<span class='{'on' if j == i else 'done' if j < i else ''}'>{j + 1}. {names[k]}</span>"
+        for j, k in enumerate(keys)) + "</div>",
         unsafe_allow_html=True)
 
 
@@ -245,7 +357,7 @@ def nota_doc(o, auto_print=False) -> str:
 <style>@page{{size:{w}mm auto;margin:0}}body{{margin:0;background:#fff;color:#000;font:12px/1.35 "Courier New",monospace}}
 .n{{width:{w}mm;padding:3mm;box-sizing:border-box}}.c{{text-align:center}}.lr{{display:flex;justify-content:space-between;gap:6px}}
 .lr span:last-child{{text-align:right}}.b{{font-weight:700}}.big{{font-size:15px}}.hr{{border-top:1px dashed #000;margin:4px 0}}
-button{{font:700 18px sans-serif;padding:12px 22px;margin:10px 0;border-radius:10px;border:0;background:#0057b8;color:#fff}}@media print{{button{{display:none}}}}</style>
+button{{font:700 18px sans-serif;padding:12px 22px;margin:10px 0;border-radius:10px;border:0;background:#1A1A1A;color:#fff}}@media print{{button{{display:none}}}}</style>
 </head><body><button onclick="print()">Cetak nota</button><div class="n">{nota_html_body(o)}</div>{script}</body></html>"""
 
 
@@ -257,7 +369,7 @@ def tampil_nota(o, key="nota"):
 .n{{background:#fff;color:#000;width:300px;margin:6px auto;padding:14px;font:14px/1.4 "Courier New",monospace;box-shadow:0 2px 10px rgba(0,0,0,.2)}}
 .c{{text-align:center}}.lr{{display:flex;justify-content:space-between;gap:8px}}.lr span:last-child{{text-align:right}}
 .b{{font-weight:700}}.big{{font-size:17px}}.hr{{border-top:1px dashed #000;margin:5px 0}}
-.p{{display:block;margin:8px auto;font:700 20px sans-serif;padding:14px 26px;border:0;border-radius:12px;background:#0057b8;color:#fff;cursor:pointer}}
+.p{{display:block;margin:8px auto;font:700 20px sans-serif;padding:14px 26px;border:0;border-radius:12px;background:#1A1A1A;color:#fff;cursor:pointer}}
 @media print{{.p{{display:none}}.n{{box-shadow:none;width:{_kertas() - 6}mm;padding:0;margin:0}}@page{{size:{_kertas()}mm auto;margin:2mm}}}}</style>
 <button class="p" onclick="window.print()">🖨️ CETAK NOTA</button><div class="n">{body}</div>""",
                       height=120 + n * 21 + 40, scrolling=False)
